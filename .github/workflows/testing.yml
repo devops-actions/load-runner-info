@@ -1,12 +1,10 @@
 name: Testing the action
 
 on: 
+  # Runs for every commit on main: publishing.yml only releases commits that passed here.
   push:
-    paths:
-      - ".github/workflows/testing.yml"
-      - "/lib/*"
-      - "/src/*"
-      - "/action.yml"
+    branches:
+      - "**"
 
   workflow_dispatch:
 
@@ -37,7 +35,13 @@ jobs:
       - run: npm run all
 
   test-from-organization:
+    # The org GitHub App only trusts this workflow on main (workload federation policy in the
+    # app settings), and GITHUB_TOKEN cannot read the runners of the organization.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # sign in as the org GitHub App
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -46,10 +50,13 @@ jobs:
 
       - name: Get GitHub Application Token
         id: get_workflow_token
-        uses: peter-murray/workflow-application-token-action@dad2b81e50ce3edeb5f3b7ffbd79f731368bd668 # v3
+        # OIDC needs no private key, but the linter only knows older versions of this action
+        # actionlint ignore=private-key
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          application_id: ${{ vars.DEVOPS_ACTIONS_APPLICATION_ID }}
-          application_private_key: ${{ secrets.DEVOPS_ACTIONS_APPLICATION_KEY }}
+          # Client ID of automating-github-devops-actions, not a secret
+          client-id: Iv1.8fc1632374fc0994
+          permission-organization-self-hosted-runners: read
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./
