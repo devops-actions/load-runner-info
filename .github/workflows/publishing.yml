@@ -5,89 +5,46 @@ on:
     tags:
       - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
-env:
-  organization: devops-actions
-  repo: load-runner-info
-
 # Declare default GITHUB_TOKEN permissions as read only.
 permissions:
   contents: read
    
 jobs:
-  test-from-organization:
+  # The org test needs the org GitHub App, which only trusts testing.yml on main and not tags.
+  # So check that the test passed on main for the commit that is being released.
+  verify-tested-on-main:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read # read the results of testing.yml
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
-      - name: Get GitHub Application Token
-        id: get_workflow_token
-        uses: peter-murray/workflow-application-token-action@dad2b81e50ce3edeb5f3b7ffbd79f731368bd668 # v3
-        with:
-          application_id: ${{ vars.DEVOPS_ACTIONS_APPLICATION_ID }}
-          application_private_key: ${{ secrets.DEVOPS_ACTIONS_APPLICATION_KEY }}
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      
-      - uses: ./
-        id: load-runner-info-org
-        with: 
-          accessToken: ${{ steps.get_workflow_token.outputs.token }}
-          organization: ${{ env.organization }}
-
-      - name: Store output in result files
+      - name: Check that testing.yml passed on main for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo '${{ steps.load-runner-info-org.outputs.runners }}' > 'runners-organization.json'
-          echo '${{ steps.load-runner-info-org.outputs.grouped }}' > 'runners-grouped-organization.json'
-            
-      - name: Upload result file as artefact for inspection
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: 
-          name: runners-organization-${{ env.organization }}
-          path: 'runners-**.json'
+          # wait up to 15 minutes, the test can still be running when the tag is pushed right after a merge
+          for _ in $(seq 1 60); do
+            # newest run first
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/testing.yml/runs?head_sha=$GITHUB_SHA&branch=main&per_page=1" \
+              --jq '.workflow_runs[0] | if . == null then "missing" elif .status != "completed" then "running" else .conclusion end')
+            echo "Test on main for [$GITHUB_SHA]: [$result]"
+            case "$result" in
+              success) exit 0 ;;
+              missing | running) sleep 15 ;;
+              *) break ;;
+            esac
+          done
 
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        name: Test runner info
-        with: 
-          script: |
-            const info = JSON.parse(`${{ steps.load-runner-info-org.outputs.runners }}`)
-            if (info.length == 0) {
-              core.error('No runners found')            
-              return
-            }
-            
-            console.log(`Found [${info.runners.length}] runner(s)`)
-            for (let num = 0; num < info.runners.length; num++) {
-              const runner = info.runners[num]
-              console.log(`- name: [${runner.name}]`)
-            }
-
-            console.log(``)
-
-            const grouped = JSON.parse(`${{ steps.load-runner-info-org.outputs.grouped }}`)
-            console.log(`Found ${grouped.length} runner label(s)`)
-            for (let num = 0; num < grouped.length; num++) {
-              const group = grouped[num]
-              console.log(`- label: [${group.name}], runner with this label: [${group.counter}] with [${group.status}] online runners`)
-            }
-
-            // find the runner with the label 'self-hosted'
-            const selfHosted = grouped.find(label => label.name === 'self-hosted')
-            if (!selfHosted) {
-              core.error('No runner with label "self-hosted" found')
-              return
-            }
-
-            // example of a test you can do on the amount of runners online with this label
-            if (selfHosted.status > 10) {
-              core.error('Too many runners with label "self-hosted" found')
-              return
-            }
+          echo "::error::testing.yml has not passed on main for commit [$GITHUB_SHA] (last result: [$result]). Only release a commit that was tested on main, then re-run this job."
+          exit 1
 
   build:
-    needs: test-from-organization
+    needs: verify-tested-on-main
     runs-on: ubuntu-latest
     steps:
       # get code
