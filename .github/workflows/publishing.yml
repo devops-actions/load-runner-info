@@ -19,7 +19,7 @@ jobs:
       actions: read # read the results of testing.yml
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
 
@@ -49,14 +49,14 @@ jobs:
     steps:
       # get code
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
 
       # build it
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '20'
           cache: 'npm'
@@ -86,7 +86,7 @@ jobs:
           URL: ${{ needs.release.outputs.release-url }}
         run: echo "Release $GITHUB_REF_NAME - $RESULT $URL"
 
-      - uses: rajbos-actions/slack@ed1309ab9862e57e9e583e51c7889486b9a00b0f # v2.0.0
+      - uses: rajbos-actions/slack@v2.0.0
         with:
           status: ${{ needs.release.result }}
         env:

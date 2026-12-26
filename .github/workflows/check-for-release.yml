@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # we need all tags
           ref: main # we only publish from the main branch
@@ -151,7 +151,7 @@ jobs:
       - name: Simple Semver
         id: semver
         if: steps.needs-release.outputs.newrelease == 'true'
-        uses: rajbos-actions/simple-semver@967d66a65b0c5afae2a815ab2d311f66a32293ab # v0.1.1
+        uses: rajbos-actions/simple-semver@v0.1.1
         with:
           semver-input: "${{ steps.needs-release.outputs.version }}"
           increment: p
@@ -450,7 +450,7 @@ jobs:
       - name: Upload SBOM artifacts
         if: steps.needs-release.outputs.newrelease == 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: sbom-files
           path: |

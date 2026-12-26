@@ -20,7 +20,8 @@ This is a GitHub Action (`devops-actions/load-runner-info`) that loads runner in
 - Always run `npm run all` before committing to update `dist/`
 - Tests live in `__tests__/` and use Jest
 - The action uses GitHub API — use `@octokit/core` or `@actions/github` for API calls
-- Pin all GitHub Actions used in workflows to a full commit SHA
+- Reference GitHub Actions in workflows by full version tag; `.github/workflows/actions.lock` locks them to a commit SHA. Run `gh actions-lock` after changing any `uses:` and never edit the lockfile by hand
+- Pin reusable workflows to a full commit SHA, as the lockfile does not cover them
 
 ## Repo Standards
 - All PRs require passing CI (build, dependency-check, CodeQL, actionlint, validate-examples)
