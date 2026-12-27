@@ -8,6 +8,12 @@ updates:
     schedule:
       interval: 'monthly'
     open-pull-requests-limit: 5
+    ignore:
+      # ts-jest and typescript-eslint do not support TypeScript 7 yet. Trying it makes
+      # `npm install --force` hang until the Dependabot job times out, which blocks
+      # all updates in the development-dependencies group. Remove this once both support it.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       # Group all production dependencies together
       production-dependencies:
