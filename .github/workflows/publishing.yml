@@ -3,7 +3,7 @@ name: Publishing the action to the marketplace
 on:   
   push:
     tags:
-      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+      - 'v[0-9]+.[0-9]+.[0-9]+' # Only full versions, i.e. v1.0.0, v20.15.10
 
 # Declare default GITHUB_TOKEN permissions as read only.
 permissions:
@@ -74,6 +74,15 @@ jobs:
       id-token: write       # Sigstore keyless signing for the attestations
       attestations: write   # store the attestations
     uses: devops-actions/.github/.github/workflows/rw-release-attestation.yml@7173ecb27a93c3d22f87ff0dc735dddb189a20b3 # v1.3.0
+
+  version-check:
+    name: Version check
+    needs: release
+    permissions:
+      contents: read
+    uses: devops-actions/.github/.github/workflows/rw-version-check.yml@b26f60b4f709db6d50029b39ac86ca193bb4f989 # v1.4.0
+    with:
+      first-major: 3 # older versions are from before immutable releases
 
   notify:
     needs: release
