@@ -9,7 +9,6 @@ workflows:
     '.github/workflows/approve-dependabot-pr.yml': []
     '.github/workflows/build-check.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/dependency-review-action@v5.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/check-for-release.yml': []
@@ -44,11 +43,6 @@ dependencies:
         commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
         owner_id: 44036562
         repo_id: 642580244
-    'actions/dependency-review-action@v5.0.1':
-        ref: 'v5.0.1'
-        commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
-        owner_id: 44036562
-        repo_id: 476372928
     'actions/github-script@v9.0.0':
         ref: 'v9.0.0'
         commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
