@@ -24,5 +24,5 @@ This is a GitHub Action (`devops-actions/load-runner-info`) that loads runner in
 - Pin reusable workflows to a full commit SHA, as the lockfile does not cover them
 
 ## Repo Standards
-- All PRs require passing CI (build, dependency-check, CodeQL, actionlint, validate-examples)
+- All PRs require passing CI (build, dependency-review, CodeQL, actionlint, validate-examples)
 - Dependabot is configured for both npm and GitHub Actions updates

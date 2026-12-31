@@ -33,7 +33,7 @@ test('publishing workflow releases with SBOMs and attestations', () => {
   expect(releaseJob.needs).toBe('build')
 })
 
-test('check-for-release workflow provisions labels before creating a release issue', () => {
+test('check-for-release workflow calls the shared release check', () => {
   const workflowPath = path.resolve('.github/workflows/check-for-release.yml')
   expect(fs.existsSync(workflowPath)).toBe(true)
 
@@ -42,21 +42,18 @@ test('check-for-release workflow provisions labels before creating a release iss
 
   expect(workflow).toBeDefined()
   expect(workflow.jobs).toBeDefined()
-  expect(workflow.jobs['check-time-for-new-release']).toBeDefined()
 
-  const checkJob = workflow.jobs['check-time-for-new-release']
-  expect(checkJob.steps).toBeDefined()
-
-  const releaseIssueStep = checkJob.steps.find(
-    (step: any) => step.name === 'Create release issue'
+  // The shared reusable workflow in devops-actions/.github creates the labels and the
+  // release issue, pinned to a commit SHA
+  const checkJob = workflow.jobs['check-release']
+  expect(checkJob).toBeDefined()
+  expect(checkJob.uses).toMatch(
+    /^devops-actions\/\.github\/\.github\/workflows\/time-for-new-release\.yml@[0-9a-f]{40}$/
   )
 
-  expect(releaseIssueStep).toBeDefined()
-  expect(releaseIssueStep.run).toContain('gh label list --limit 200 --json name')
-  expect(releaseIssueStep.run).toContain('Name = "release"')
-  expect(releaseIssueStep.run).toContain('Name = "automated"')
-  expect(releaseIssueStep.run).toContain('Name = "security"')
-  expect(releaseIssueStep.run).toContain('& gh label create')
-  expect(releaseIssueStep.run).toContain('--body-file')
-  expect(releaseIssueStep.run).not.toContain('Invoke-Expression')
+  // The reusable workflow needs these permissions to read the history and manage the issue
+  expect(workflow.permissions).toEqual({
+    contents: 'read',
+    issues: 'write'
+  })
 })

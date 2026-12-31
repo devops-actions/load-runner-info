@@ -9,14 +9,9 @@ workflows:
     '.github/workflows/approve-dependabot-pr.yml': []
     '.github/workflows/build-check.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/dependency-review-action@v5.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'step-security/harden-runner@v2.24.1'
-    '.github/workflows/check-for-release.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/upload-artifact@v7.0.2'
-        - 'rajbos-actions/simple-semver@v0.1.1'
-        - 'step-security/harden-runner@v2.24.1'
+    '.github/workflows/check-for-release.yml': []
     '.github/workflows/codeql.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.7'
@@ -28,12 +23,6 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'rajbos-actions/slack@v2.0.0'
-        - 'step-security/harden-runner@v2.24.1'
-    '.github/workflows/scorecards.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/upload-artifact@v7.0.2'
-        - 'github/codeql-action@v4.39.7'
-        - 'ossf/scorecard-action@v2.6.0'
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/secure-inputs.yml': []
     '.github/workflows/testing.yml':
@@ -54,11 +43,6 @@ dependencies:
         commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
         owner_id: 44036562
         repo_id: 642580244
-    'actions/dependency-review-action@v5.0.1':
-        ref: 'v5.0.1'
-        commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
-        owner_id: 44036562
-        repo_id: 476372928
     'actions/github-script@v9.0.0':
         ref: 'v9.0.0'
         commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
@@ -79,16 +63,6 @@ dependencies:
         commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
-    'ossf/scorecard-action@v2.6.0':
-        ref: 'v2.6.0'
-        commit: 'sha1-23f22cd43608bae7a1f1fa2603d7314dee9538a5'
-        owner_id: 67707773
-        repo_id: 421101922
-    'rajbos-actions/simple-semver@v0.1.1':
-        ref: 'v0.1.1'
-        commit: 'sha1-967d66a65b0c5afae2a815ab2d311f66a32293ab'
-        owner_id: 77694233
-        repo_id: 609878641
     'rajbos-actions/slack@v2.0.0':
         ref: 'v2.0.0'
         commit: 'sha1-ed1309ab9862e57e9e583e51c7889486b9a00b0f'
